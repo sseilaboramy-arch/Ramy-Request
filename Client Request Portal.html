@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<!-- saved from url=(0059)file:///C:/Users/sokhe/Downloads/client-request-portal.html -->
+<html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Client Request Portal</title>
+<link href="./Client Request Portal_files/css2" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #ffffff;
+    --bg2: #f6f5f2;
+    --bg3: #efefeb;
+    --text: #1a1a1a;
+    --text2: #6b6b6b;
+    --text3: #a0a09a;
+    --border: rgba(0,0,0,0.10);
+    --border2: rgba(0,0,0,0.18);
+    --radius: 10px;
+    --radius-lg: 14px;
+    --info-bg: #e6f1fb; --info-text: #0c447c;
+    --success-bg: #eaf3de; --success-text: #3b6d11;
+    --warn-bg: #faeeda; --warn-text: #633806;
+    --danger-bg: #fcebeb; --danger-text: #791f1f;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg2);
+    color: var(--text);
+    min-height: 100vh;
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  .shell {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 0 20px 60px;
+  }
+
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 0 18px;
+    border-bottom: 0.5px solid var(--border);
+    margin-bottom: 32px;
+  }
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .logo-mark {
+    width: 32px; height: 32px;
+    background: var(--text);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .logo-mark svg { width: 18px; height: 18px; }
+  .logo-name { font-size: 15px; font-weight: 500; }
+
+  .page { display: none; }
+  .page.active { display: block; }
+
+  .page-header { margin-bottom: 28px; }
+  .page-header h1 { font-size: 24px; font-weight: 500; }
+  .page-header p { font-size: 13px; color: var(--text2); margin-top: 3px; }
+
+  .breadcrumb {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 13px; color: var(--text2); margin-bottom: 20px;
+  }
+  .breadcrumb a { color: var(--info-text); cursor: pointer; text-decoration: none; }
+  .breadcrumb a:hover { text-decoration: underline; }
+  .breadcrumb-sep { color: var(--text3); }
+
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 10px;
+    margin-bottom: 28px;
+  }
+  .stat {
+    background: var(--bg);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+  }
+  .stat-label { font-size: 12px; color: var(--text2); margin-bottom: 4px; }
+  .stat-value { font-size: 24px; font-weight: 500; }
+
+  .clients-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+  .client-card {
+    background: var(--bg);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 20px;
+    cursor: pointer;
+    transition: border-color .15s, transform .1s;
+  }
+  .client-card:hover { border-color: var(--border2); transform: translateY(-1px); }
+  .client-avatar {
+    width: 46px; height: 46px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 500; font-size: 15px;
+    margin-bottom: 14px;
+  }
+  .client-name { font-size: 14px; font-weight: 500; margin-bottom: 3px; }
+  .client-contact { font-size: 12px; color: var(--text2); }
+  .client-counts {
+    display: flex; gap: 12px;
+    margin-top: 12px; padding-top: 12px;
+    border-top: 0.5px solid var(--border);
+  }
+  .client-count { font-size: 11px; color: var(--text2); }
+  .client-count strong { font-weight: 500; color: var(--text); }
+
+  .add-card {
+    background: transparent;
+    border: 0.5px dashed var(--border2);
+    border-radius: var(--radius-lg);
+    padding: 20px;
+    cursor: pointer;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 8px;
+    color: var(--text3);
+    min-height: 140px;
+    transition: background .15s, color .15s;
+  }
+  .add-card:hover { background: var(--bg3); color: var(--text2); }
+  .add-card svg { width: 22px; height: 22px; }
+  .add-card span { font-size: 13px; }
+
+  .toolbar {
+    display: flex; align-items: center; gap: 10px;
+    margin-bottom: 18px; flex-wrap: wrap;
+  }
+  .search-wrap { flex: 1; min-width: 160px; position: relative; }
+  .search-wrap input { width: 100%; padding-left: 34px; }
+  .search-icon {
+    position: absolute; left: 10px; top: 50%;
+    transform: translateY(-50%);
+    width: 16px; height: 16px;
+    color: var(--text3); pointer-events: none;
+  }
+
+  input, select, textarea {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    background: var(--bg);
+    border: 0.5px solid var(--border2);
+    border-radius: var(--radius);
+    padding: 8px 12px;
+    color: var(--text);
+    outline: none;
+    transition: border-color .15s;
+  }
+  input:focus, select:focus, textarea:focus { border-color: #888; }
+  textarea { resize: vertical; min-height: 80px; }
+  input[type="date"] { padding: 7px 10px; }
+
+  button {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    cursor: pointer;
+    border-radius: var(--radius);
+    transition: opacity .15s, background .15s;
+  }
+  .btn-primary {
+    background: var(--text);
+    color: var(--bg);
+    border: none;
+    padding: 9px 16px;
+    font-weight: 500;
+  }
+  .btn-primary:hover { opacity: .85; }
+  .btn-outline {
+    background: transparent;
+    border: 0.5px solid var(--border2);
+    color: var(--text2);
+    padding: 8px 14px;
+  }
+  .btn-outline:hover { background: var(--bg3); color: var(--text); }
+  .btn-sm {
+    font-size: 12px; padding: 5px 10px;
+    background: transparent;
+    border: 0.5px solid var(--border2);
+    color: var(--text2);
+  }
+  .btn-sm:hover { background: var(--bg3); color: var(--text); }
+  .btn-danger-sm {
+    font-size: 12px; padding: 5px 10px;
+    background: transparent;
+    border: 0.5px solid #f09595;
+    color: var(--danger-text);
+  }
+  .btn-danger-sm:hover { background: var(--danger-bg); }
+  .btn-upload-sm {
+    font-size: 12px; padding: 5px 10px;
+    background: var(--info-bg);
+    border: 0.5px solid #85b7eb;
+    color: var(--info-text);
+  }
+  .btn-upload-sm:hover { opacity: .85; }
+
+  .requests-list { display: flex; flex-direction: column; gap: 10px; }
+  .request-card {
+    background: var(--bg);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 16px 20px;
+    cursor: pointer;
+    transition: border-color .15s;
+  }
+  .request-card:hover { border-color: var(--border2); }
+  .request-card.expired { opacity: .6; }
+
+  .rc-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+  .rc-id { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--text3); }
+  .rc-title { font-size: 14px; font-weight: 500; margin-top: 2px; }
+  .badge {
+    display: inline-flex; align-items: center;
+    font-size: 11px; font-weight: 500;
+    padding: 3px 9px;
+    border-radius: 20px;
+    white-space: nowrap; flex-shrink: 0;
+  }
+  .badge-active { background: var(--success-bg); color: var(--success-text); }
+  .badge-expired { background: var(--danger-bg); color: var(--danger-text); }
+  .badge-pending { background: var(--warn-bg); color: var(--warn-text); }
+
+  .rc-meta { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 8px; }
+  .meta-item { display: flex; align-items: center; gap: 5px; font-size: 12px; color: var(--text2); }
+  .rc-remark {
+    font-size: 13px; color: var(--text2); line-height: 1.5;
+    border-left: 2px solid var(--border2);
+    padding-left: 10px; margin-bottom: 10px;
+  }
+  .rc-files { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 6px; }
+  .file-chip {
+    display: flex; align-items: center; gap: 5px;
+    font-size: 11px;
+    background: var(--bg2);
+    border: 0.5px solid var(--border);
+    border-radius: 6px;
+    padding: 3px 8px;
+    color: var(--text2);
+  }
+  .rc-footer {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-top: 10px; padding-top: 10px;
+    border-top: 0.5px solid var(--border);
+  }
+  .rc-footer-meta { font-size: 12px; color: var(--text3); }
+  .rc-actions { display: flex; gap: 6px; }
+
+  .empty { text-align: center; padding: 48px 16px; color: var(--text3); font-size: 14px; }
+
+  .modal-overlay {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.35);
+    z-index: 100;
+    align-items: center; justify-content: center;
+    padding: 20px;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--bg);
+    border-radius: var(--radius-lg);
+    border: 0.5px solid var(--border);
+    width: 100%; max-width: 500px;
+    max-height: 90vh; overflow-y: auto;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.12);
+  }
+  .modal-head {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 20px 24px 16px;
+    border-bottom: 0.5px solid var(--border);
+  }
+  .modal-head h2 { font-size: 16px; font-weight: 500; }
+  .btn-close {
+    background: none; border: none;
+    font-size: 18px; color: var(--text2);
+    width: 28px; height: 28px;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 6px; cursor: pointer;
+  }
+  .btn-close:hover { background: var(--bg3); }
+  .modal-body { padding: 20px 24px; display: flex; flex-direction: column; gap: 14px; }
+  .field { display: flex; flex-direction: column; gap: 5px; }
+  .field label { font-size: 13px; color: var(--text2); font-weight: 500; }
+  .field input, .field textarea, .field select { width: 100%; }
+  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .modal-foot {
+    display: flex; justify-content: flex-end; gap: 8px;
+    padding: 14px 24px 20px;
+    border-top: 0.5px solid var(--border);
+  }
+
+  .drop-zone {
+    border: 1.5px dashed var(--border2);
+    border-radius: var(--radius);
+    padding: 20px;
+    text-align: center;
+    font-size: 13px;
+    color: var(--text2);
+    cursor: pointer;
+    transition: background .15s;
+  }
+  .drop-zone:hover { background: var(--bg2); }
+  .staged { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+  .staged-file {
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 12px;
+    background: var(--bg2);
+    padding: 6px 10px;
+    border-radius: 7px;
+  }
+  .staged-file span { color: var(--text2); }
+  .btn-rm { background: none; border: none; color: var(--text3); cursor: pointer; font-size: 14px; }
+
+  .req-header-row {
+    display: flex; align-items: center;
+    justify-content: space-between;
+    margin-bottom: 28px;
+    gap: 12px;
+  }
+  .req-header-left { display: flex; align-items: center; gap: 14px; }
+  .req-big-avatar {
+    width: 46px; height: 46px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 500; font-size: 15px;
+    flex-shrink: 0;
+  }
+
+  @media (max-width: 520px) {
+    .field-row { grid-template-columns: 1fr; }
+    .toolbar { flex-direction: column; align-items: stretch; }
+    header { flex-direction: column; align-items: flex-start; gap: 10px; }
+    .req-header-row { flex-direction: column; align-items: flex-start; }
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+  <header>
+    <div class="logo">
+      <div class="logo-mark">
+        <svg viewBox="0 0 18 18" fill="none" stroke="#fff" stroke-width="1.6">
+          <rect x="2" y="3" width="14" height="12" rx="2"></rect>
+          <path d="M5 7h8M5 10h5"></path>
+        </svg>
+      </div>
+      <span class="logo-name">Request Portal</span>
+    </div>
+    <span id="header-action"><button class="btn-primary" onclick="openClientModal()">+ Add client</button></span>
+  </header>
+
+  <!-- CLIENT LIST PAGE -->
+  <div id="page-clients" class="page active">
+    <div class="page-header">
+      <h1>Clients</h1>
+      <p>Select a client to manage their data requests</p>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="stat-label">Clients</div><div class="stat-value" id="gs-clients">0</div></div>
+      <div class="stat"><div class="stat-label">Total requests</div><div class="stat-value" id="gs-requests">0</div></div>
+      <div class="stat"><div class="stat-label">Active</div><div class="stat-value" id="gs-active">0</div></div>
+      <div class="stat"><div class="stat-label">Files uploaded</div><div class="stat-value" id="gs-files">0</div></div>
+    </div>
+    <div class="clients-grid" id="clients-grid"><div class="add-card" onclick="openClientModal()">
+    <svg viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.5">
+      <circle cx="11" cy="11" r="9"></circle><path d="M11 7v8M7 11h8"></path>
+    </svg>
+    <span>Add client</span>
+  </div></div>
+  </div>
+
+  <!-- REQUESTS PAGE -->
+  <div id="page-requests" class="page">
+    <div class="breadcrumb">
+      <a onclick="goClients()">All clients</a>
+      <span class="breadcrumb-sep">›</span>
+      <span id="bc-name"></span>
+    </div>
+    <div class="req-header-row">
+      <div class="req-header-left">
+        <div class="req-big-avatar" id="req-avatar"></div>
+        <div>
+          <h1 style="font-size:22px;font-weight:500" id="req-cname"></h1>
+          <p style="font-size:13px;color:var(--text2)" id="req-csub"></p>
+        </div>
+      </div>
+      <button class="btn-primary" onclick="openReqModal()">+ New request</button>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="stat-label">Total</div><div class="stat-value" id="rs-total">0</div></div>
+      <div class="stat"><div class="stat-label">Active</div><div class="stat-value" id="rs-active">0</div></div>
+      <div class="stat"><div class="stat-label">Expired</div><div class="stat-value" id="rs-expired">0</div></div>
+      <div class="stat"><div class="stat-label">Files</div><div class="stat-value" id="rs-files">0</div></div>
+    </div>
+    <div class="toolbar">
+      <div class="search-wrap">
+        <svg class="search-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+          <circle cx="7" cy="7" r="4.5"></circle><path d="M10.5 10.5l3 3"></path>
+        </svg>
+        <input type="text" id="req-search" placeholder="Search requests…" oninput="renderRequests()">
+      </div>
+      <select id="req-filter" onchange="renderRequests()">
+        <option value="all">All status</option>
+        <option value="active">Active</option>
+        <option value="expired">Expired</option>
+        <option value="pending">Pending</option>
+      </select>
+    </div>
+    <div class="requests-list" id="requests-list"></div>
+  </div>
+</div>
+
+<!-- CLIENT MODAL -->
+<div class="modal-overlay" id="modal-client">
+  <div class="modal">
+    <div class="modal-head">
+      <h2 id="mc-title">New client</h2>
+      <button class="btn-close" onclick="closeModal(&#39;modal-client&#39;)">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="field"><label>Client name</label><input type="text" id="mc-name" placeholder="e.g. Acme Corporation"></div>
+      <div class="field"><label>Contact / email</label><input type="text" id="mc-contact" placeholder="e.g. john@acme.com"></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn-outline" onclick="closeModal(&#39;modal-client&#39;)">Cancel</button>
+      <button class="btn-primary" onclick="saveClient()">Save client</button>
+    </div>
+  </div>
+</div>
+
+<!-- REQUEST MODAL -->
+<div class="modal-overlay" id="modal-req">
+  <div class="modal">
+    <div class="modal-head">
+      <h2 id="mr-title">New request</h2>
+      <button class="btn-close" onclick="closeModal(&#39;modal-req&#39;)">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="field"><label>Request title</label><input type="text" id="mr-titlein" placeholder="e.g. Q2 financial statements"></div>
+      <div class="field-row">
+        <div class="field"><label>Date of request</label><input type="date" id="mr-date"></div>
+        <div class="field"><label>Expiry date</label><input type="date" id="mr-expiry"></div>
+      </div>
+      <div class="field"><label>Remark / description</label><textarea id="mr-remark" placeholder="Describe what documents or data you need from the client…"></textarea></div>
+      <div class="field">
+        <label>Attach files (optional)</label>
+        <div class="drop-zone" onclick="document.getElementById(&#39;mr-filein&#39;).click()" ondrop="handleDrop(event,&#39;req&#39;)" ondragover="event.preventDefault()">
+          Click to browse or drag files here<br>
+          <span style="font-size:11px;color:var(--text3)">Any file type accepted</span>
+        </div>
+        <input type="file" id="mr-filein" multiple="" style="display:none" onchange="handleFiles(event,&#39;req&#39;)">
+        <div class="staged" id="req-staged"></div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn-outline" onclick="closeModal(&#39;modal-req&#39;)">Cancel</button>
+      <button class="btn-primary" onclick="saveReq()">Save request</button>
+    </div>
+  </div>
+</div>
+
+<!-- UPLOAD MODAL -->
+<div class="modal-overlay" id="modal-upload">
+  <div class="modal">
+    <div class="modal-head">
+      <h2>Upload files</h2>
+      <button class="btn-close" onclick="closeModal(&#39;modal-upload&#39;)">✕</button>
+    </div>
+    <div class="modal-body">
+      <p style="font-size:13px;color:var(--text2)" id="mu-sub"></p>
+      <div class="drop-zone" onclick="document.getElementById(&#39;mu-filein&#39;).click()" ondrop="handleDrop(event,&#39;up&#39;)" ondragover="event.preventDefault()">
+        Click to browse or drag files here<br>
+        <span style="font-size:11px;color:var(--text3)">Any file type accepted</span>
+      </div>
+      <input type="file" id="mu-filein" multiple="" style="display:none" onchange="handleFiles(event,&#39;up&#39;)">
+      <div class="staged" id="up-staged"></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn-outline" onclick="closeModal(&#39;modal-upload&#39;)">Cancel</button>
+      <button class="btn-primary" onclick="confirmUpload()">Attach files</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const AV = [
+  {bg:'#e6f1fb',fg:'#0c447c'},{bg:'#e1f5ee',fg:'#085041'},
+  {bg:'#faeeda',fg:'#633806'},{bg:'#fbeaf0',fg:'#72243e'},
+  {bg:'#eeedfe',fg:'#3c3489'},{bg:'#faece7',fg:'#712b13'},
+];
+
+let db = JSON.parse(localStorage.getItem('crp_db') || '{"clients":[],"requests":[]}');
+let currentClientId = null;
+let editClientId = null;
+let editReqId = null;
+let uploadTargetId = null;
+let staged = { req: [], up: [] };
+
+function save() { localStorage.setItem('crp_db', JSON.stringify(db)); }
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2,5); }
+function esc(s) { return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function today() { return new Date().toISOString().split('T')[0]; }
+function initials(n) { return n.trim().split(/\s+/).slice(0,2).map(w=>w[0].toUpperCase()).join(''); }
+function av(i) { return AV[i % AV.length]; }
+function status(r) {
+  if (!r.expiry) return 'pending';
+  return r.expiry < today() ? 'expired' : 'active';
+}
+
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function goClients() {
+  showPage('page-clients');
+  renderClients();
+  updateGlobalStats();
+  document.getElementById('header-action').innerHTML =
+    '<button class="btn-primary" onclick="openClientModal()">+ Add client</button>';
+}
+
+function goRequests(clientId) {
+  currentClientId = clientId;
+  const c = db.clients.find(x => x.id === clientId);
+  if (!c) return;
+  const ci = db.clients.indexOf(c);
+  const a = av(ci);
+  document.getElementById('bc-name').textContent = c.name;
+  document.getElementById('req-cname').textContent = c.name;
+  document.getElementById('req-csub').textContent = c.contact || 'No contact info';
+  const el = document.getElementById('req-avatar');
+  el.style.background = a.bg; el.style.color = a.fg;
+  el.textContent = initials(c.name);
+  document.getElementById('req-search').value = '';
+  document.getElementById('req-filter').value = 'all';
+  document.getElementById('header-action').innerHTML = '';
+  showPage('page-requests');
+  renderRequests();
+  updateReqStats();
+}
+
+function updateGlobalStats() {
+  const t = today();
+  const reqs = db.requests;
+  document.getElementById('gs-clients').textContent = db.clients.length;
+  document.getElementById('gs-requests').textContent = reqs.length;
+  document.getElementById('gs-active').textContent = reqs.filter(r => !r.expiry || r.expiry >= t).length;
+  document.getElementById('gs-files').textContent = reqs.reduce((s,r) => s + (r.files||[]).length, 0);
+}
+
+function renderClients() {
+  const grid = document.getElementById('clients-grid');
+  const cards = db.clients.map((c, i) => {
+    const a = av(i);
+    const reqs = db.requests.filter(r => r.clientId === c.id);
+    const t = today();
+    const active = reqs.filter(r => !r.expiry || r.expiry >= t).length;
+    const files = reqs.reduce((s,r) => s + (r.files||[]).length, 0);
+    return `<div class="client-card" onclick="goRequests('${c.id}')">
+      <div class="client-avatar" style="background:${a.bg};color:${a.fg}">${initials(c.name)}</div>
+      <div class="client-name">${esc(c.name)}</div>
+      <div class="client-contact">${esc(c.contact || 'No contact info')}</div>
+      <div class="client-counts">
+        <div class="client-count"><strong>${reqs.length}</strong> requests</div>
+        <div class="client-count"><strong>${active}</strong> active</div>
+        <div class="client-count"><strong>${files}</strong> files</div>
+      </div>
+    </div>`;
+  }).join('');
+  grid.innerHTML = cards + `<div class="add-card" onclick="openClientModal()">
+    <svg viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.5">
+      <circle cx="11" cy="11" r="9"/><path d="M11 7v8M7 11h8"/>
+    </svg>
+    <span>Add client</span>
+  </div>`;
+}
+
+function updateReqStats() {
+  const reqs = db.requests.filter(r => r.clientId === currentClientId);
+  const t = today();
+  document.getElementById('rs-total').textContent = reqs.length;
+  document.getElementById('rs-active').textContent = reqs.filter(r => !r.expiry || r.expiry >= t).length;
+  document.getElementById('rs-expired').textContent = reqs.filter(r => r.expiry && r.expiry < t).length;
+  document.getElementById('rs-files').textContent = reqs.reduce((s,r) => s + (r.files||[]).length, 0);
+}
+
+function renderRequests() {
+  const q = (document.getElementById('req-search').value || '').toLowerCase();
+  const fs = document.getElementById('req-filter').value;
+  let reqs = db.requests.filter(r => r.clientId === currentClientId);
+  reqs = [...reqs].reverse().filter(r => {
+    const st = status(r);
+    if (fs !== 'all' && st !== fs) return false;
+    if (q && !(r.title.toLowerCase().includes(q) || (r.remark||'').toLowerCase().includes(q))) return false;
+    return true;
+  });
+  const el = document.getElementById('requests-list');
+  if (!reqs.length) { el.innerHTML = '<div class="empty">No requests found</div>'; return; }
+  el.innerHTML = reqs.map(r => {
+    const st = status(r);
+    const bc = st === 'active' ? 'badge-active' : st === 'expired' ? 'badge-expired' : 'badge-pending';
+    const fhtml = (r.files||[]).length
+      ? `<div class="rc-files">${r.files.map(f=>`<span class="file-chip"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="2" y="1" width="7" height="10" rx="1"/><path d="M4 4h4M4 6h4M4 8h2"/></svg>${esc(f)}</span>`).join('')}</div>` : '';
+    const expLabel = r.expiry
+      ? `<span class="meta-item"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="6" cy="6" r="5"/><path d="M6 3v3l2 1.5"/></svg> Expires ${r.expiry}</span>`
+      : `<span class="meta-item" style="color:var(--text3)">No expiry set</span>`;
+    return `<div class="request-card${st==='expired'?' expired':''}" onclick="editReq('${r.id}')">
+      <div class="rc-top">
+        <div><div class="rc-id">#${r.id}</div><div class="rc-title">${esc(r.title)}</div></div>
+        <span class="badge ${bc}">${st}</span>
+      </div>
+      <div class="rc-meta">
+        <span class="meta-item"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="1" y="2" width="10" height="9" rx="1"/><path d="M1 5h10M4 1v2M8 1v2"/></svg> Created ${r.date}</span>
+        ${expLabel}
+      </div>
+      ${r.remark ? `<div class="rc-remark">${esc(r.remark)}</div>` : ''}
+      ${fhtml}
+      <div class="rc-footer">
+        <span class="rc-footer-meta">${(r.files||[]).length} file${(r.files||[]).length!==1?'s':''} attached</span>
+        <div class="rc-actions" onclick="event.stopPropagation()">
+          <button class="btn-upload-sm" onclick="openUploadModal('${r.id}')">+ Upload</button>
+          <button class="btn-danger-sm" onclick="deleteReq('${r.id}')">Delete</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function openClientModal(id) {
+  editClientId = id || null;
+  const c = id ? db.clients.find(x => x.id === id) : null;
+  document.getElementById('mc-title').textContent = c ? 'Edit client' : 'New client';
+  document.getElementById('mc-name').value = c ? c.name : '';
+  document.getElementById('mc-contact').value = c ? (c.contact || '') : '';
+  openModal('modal-client');
+}
+function saveClient() {
+  const name = document.getElementById('mc-name').value.trim();
+  if (!name) { document.getElementById('mc-name').focus(); return; }
+  const contact = document.getElementById('mc-contact').value.trim();
+  if (editClientId) {
+    const c = db.clients.find(x => x.id === editClientId);
+    if (c) { c.name = name; c.contact = contact; }
+  } else {
+    db.clients.push({ id: uid(), name, contact });
+  }
+  save(); closeModal('modal-client'); renderClients(); updateGlobalStats();
+}
+
+function openReqModal() {
+  editReqId = null;
+  document.getElementById('mr-title').textContent = 'New request';
+  document.getElementById('mr-titlein').value = '';
+  document.getElementById('mr-date').value = today();
+  document.getElementById('mr-expiry').value = '';
+  document.getElementById('mr-remark').value = '';
+  staged.req = []; renderStaged('req');
+  openModal('modal-req');
+}
+function editReq(id) {
+  const r = db.requests.find(x => x.id === id); if (!r) return;
+  editReqId = id;
+  document.getElementById('mr-title').textContent = 'Edit request';
+  document.getElementById('mr-titlein').value = r.title;
+  document.getElementById('mr-date').value = r.date;
+  document.getElementById('mr-expiry').value = r.expiry || '';
+  document.getElementById('mr-remark').value = r.remark || '';
+  staged.req = []; renderStaged('req');
+  openModal('modal-req');
+}
+function saveReq() {
+  const title = document.getElementById('mr-titlein').value.trim();
+  if (!title) { document.getElementById('mr-titlein').focus(); return; }
+  const date = document.getElementById('mr-date').value;
+  const expiry = document.getElementById('mr-expiry').value;
+  const remark = document.getElementById('mr-remark').value.trim();
+  const newFiles = staged.req.map(f => f.name);
+  if (editReqId) {
+    const r = db.requests.find(x => x.id === editReqId);
+    if (r) { r.title=title; r.date=date; r.expiry=expiry; r.remark=remark; r.files=[...(r.files||[]),...newFiles]; }
+  } else {
+    db.requests.push({ id: uid(), clientId: currentClientId, title, date, expiry, remark, files: newFiles });
+  }
+  save(); closeModal('modal-req'); renderRequests(); updateReqStats(); updateGlobalStats();
+}
+function deleteReq(id) {
+  db.requests = db.requests.filter(r => r.id !== id);
+  save(); renderRequests(); updateReqStats(); updateGlobalStats();
+}
+
+function openUploadModal(id) {
+  uploadTargetId = id;
+  const r = db.requests.find(x => x.id === id);
+  document.getElementById('mu-sub').textContent = r ? `Attaching files to: ${r.title}` : '';
+  staged.up = []; renderStaged('up');
+  openModal('modal-upload');
+}
+function confirmUpload() {
+  if (!uploadTargetId) return;
+  const r = db.requests.find(x => x.id === uploadTargetId);
+  if (r) r.files = [...(r.files||[]), ...staged.up.map(f => f.name)];
+  save(); closeModal('modal-upload'); renderRequests(); updateReqStats(); updateGlobalStats();
+}
+
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+document.querySelectorAll('.modal-overlay').forEach(m => {
+  m.addEventListener('click', e => { if (e.target === m) m.classList.remove('open'); });
+});
+
+function handleFiles(e, zone) {
+  staged[zone] = [...staged[zone], ...Array.from(e.target.files)];
+  renderStaged(zone); e.target.value = '';
+}
+function handleDrop(e, zone) {
+  e.preventDefault();
+  staged[zone] = [...staged[zone], ...Array.from(e.dataTransfer.files)];
+  renderStaged(zone);
+}
+function renderStaged(zone) {
+  const id = zone === 'req' ? 'req-staged' : 'up-staged';
+  const c = document.getElementById(id);
+  if (!staged[zone].length) { c.innerHTML = ''; return; }
+  c.innerHTML = staged[zone].map((f,i) =>
+    `<div class="staged-file"><span>${esc(f.name)}</span><button class="btn-rm" onclick="rmStaged('${zone}',${i})">✕</button></div>`
+  ).join('');
+}
+function rmStaged(zone, i) { staged[zone].splice(i,1); renderStaged(zone); }
+
+goClients();
+</script>
+
+
+</body></html>
